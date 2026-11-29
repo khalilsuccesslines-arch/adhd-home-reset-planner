@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ADHD Home Reset Planner</title>
+  <meta name="description" content="A calm, step-by-step home management and cleaning planner. Your data stays in your browser.">
+  <meta name="theme-color" content="#F7F7F2">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <script>
+    /* Apply saved theme before first paint to avoid a flash. */
+    (function () {
+      try {
+        var raw = localStorage.getItem('hrp:data');
+        var st = raw ? (JSON.parse(raw).settings || {}) : {};
+        if (st.theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+        if (st.accent && /^(sand|ocean|lavender)$/.test(st.accent)) document.documentElement.setAttribute('data-accent', st.accent);
+      } catch (e) { /* storage unavailable: keep light theme */ }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to main content</a>
+
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#/dashboard">
+        <span class="brand-mark" data-icon="house-heart"></span>
+        <span class="brand-text">
+          <span class="brand-name">Home Reset</span>
+          <span class="brand-sub">ADHD-friendly planner</span>
+        </span>
+      </a>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-footer">
+        <button class="profile-chip" id="sidebarProfile" type="button" aria-haspopup="menu">
+          <span class="avatar" id="sidebarAvatar" aria-hidden="true">?</span>
+          <span class="profile-meta">
+            <span class="profile-name truncate" id="sidebarName">Welcome</span>
+            <span class="profile-home truncate" id="sidebarHome">My Home</span>
+          </span>
+          <span data-icon="settings" class="muted"></span>
+        </button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="main">
+      <header class="topbar" id="topbar">
+        <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><span data-icon="panel-left"></span></button>
+        <a class="mobile-brand" href="#/dashboard"><span class="brand-mark" data-icon="house-heart"></span><span class="truncate">Home Reset</span></a>
+        <div class="topbar-date" id="topbarDate"></div>
+        <div class="topbar-spacer"></div>
+
+        <div class="search" id="search">
+          <button class="icon-btn search-open-btn" id="searchOpen" type="button" aria-label="Search"><span data-icon="search"></span></button>
+          <div class="search-field input-icon">
+            <i data-icon="search" data-replace></i>
+            <label for="searchInput" class="sr-only">Search tasks, rooms, routines, shopping items and goals</label>
+            <input class="input" id="searchInput" type="search" placeholder="Search everything" autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list">
+            <kbd>/</kbd>
+          </div>
+          <div class="popover search-results" id="searchResults" role="listbox" aria-label="Search results" hidden></div>
+        </div>
+
+        <div class="topbar-actions">
+          <a class="timer-pill" id="timerPill" href="#/low-energy" hidden></a>
+          <span class="save-status" id="saveStatus" data-state="saved" role="status" aria-live="polite">
+            <span class="s-dot"></span><span class="s-label">Saved</span>
+          </span>
+          <div style="position:relative">
+            <button class="icon-btn" id="remindersBtn" type="button" aria-label="Reminders" aria-haspopup="dialog" aria-expanded="false"><span data-icon="bell"></span><span class="dot-badge" id="remindersCount" hidden>0</span></button>
+            <div class="popover reminders" id="remindersPanel" role="dialog" aria-label="Reminders" hidden></div>
+          </div>
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch to dark mode" data-tip="Theme"><span data-icon="moon"></span></button>
+          <div style="position:relative" class="topbar-profile">
+            <button class="icon-btn" id="profileBtn" type="button" aria-label="Profile menu" aria-haspopup="menu" aria-expanded="false"><span class="avatar" id="topAvatar" aria-hidden="true" style="width:30px;height:30px;font-size:.75rem">?</span></button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="content" tabindex="-1"></main>
+    </div>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Quick navigation"></nav>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+  <div id="modalHost"></div>
+
+  <!-- Shown only if the app's files could not load (e.g. opened from inside a .zip without extracting). -->
+  <div id="bootError" hidden style="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:#F7F7F2;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#252B27">
+    <div style="max-width:520px;background:#fff;border:1px solid #E8EAE4;border-radius:16px;padding:28px;box-shadow:0 4px 16px rgba(0,0,0,.06)">
+      <h1 style="font-size:22px;margin:0 0 10px">The planner couldn’t finish loading</h1>
+      <p style="margin:0 0 12px;line-height:1.55">Some of its files are missing. This usually happens when <strong>index.html is opened from inside the .zip file</strong>.</p>
+      <ol style="margin:0 0 12px;padding-left:20px;line-height:1.7">
+        <li>Extract the zip first (Windows: right-click → <em>Extract All</em>; Mac: double-click the zip).</li>
+        <li>Open the extracted <strong>ADHD-Home-Reset-Planner</strong> folder and open <strong>index.html</strong>.</li>
+      </ol>
+      <p style="margin:0;line-height:1.55;color:#5E665F">Or open <strong>ADHD-Home-Reset-Planner-standalone.html</strong> — a single file that works on its own.</p>
+    </div>
+  </div>
+  <script>
+    window.addEventListener('load', function () {
+      if (!(window.HRP && window.HRP.app)) document.getElementById('bootError').hidden = false;
+    });
+  </script>
+
+  <noscript>
+    <div style="padding:40px;text-align:center;font-family:sans-serif">This planner needs JavaScript enabled to run.</div>
+  </noscript>
+
+  <!-- Libraries (vendored locally: works offline, no third-party requests) -->
+  <script src="assets/vendor/lucide-icons.js"></script>
+  <script src="assets/vendor/chart.umd.min.js"></script>
+
+  <!-- Application -->
+  <script src="js/utilities.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/database.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/rooms.js"></script>
+  <script src="js/daily-reset.js"></script>
+  <script src="js/room-cleaning.js"></script>
+  <script src="js/cleaning-planner.js"></script>
+  <script src="js/weekly-reset.js"></script>
+  <script src="js/monthly-planner.js"></script>
+  <script src="js/decluttering.js"></script>
+  <script src="js/low-energy.js"></script>
+  <script src="js/routines.js"></script>
+  <script src="js/shopping.js"></script>
+  <script src="js/goals.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/onboarding.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
